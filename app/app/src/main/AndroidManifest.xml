@@ -16,10 +16,10 @@
             android:name=".adicionar_lista"
             android:exported="false" />
         <activity
-            android:name=".MainActivity"
+            android:name=".teste.estudar_request"
             android:exported="false" />
         <activity
-            android:name=".teste.estudar_request"
+            android:name=".MainActivity"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />

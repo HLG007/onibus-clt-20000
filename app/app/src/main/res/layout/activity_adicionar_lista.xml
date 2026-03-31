@@ -64,13 +64,14 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/add_nomelista" />
 
-    <androidx.recyclerview.widget.RecyclerView
+    <ListView
         android:id="@+id/lista_onibus"
-        android:layout_width="wrap_content"
-        android:layout_height="0dp"
-        android:layout_marginBottom="32dp"
+        android:layout_width="193dp"
+        android:layout_height="251dp"
+        android:layout_marginBottom="48dp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintHorizontal_bias="0.009"
         app:layout_constraintStart_toStartOf="parent" />
 
     <Button
@@ -78,6 +79,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:backgroundTint="#474646"
+        android:onClick="adicionar"
         android:text="adiconar"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
@@ -90,6 +92,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:backgroundTint="#BD1111"
+        android:onClick="remover"
         android:text="remover"
         app:layout_constraintBottom_toBottomOf="@+id/adicionar"
         app:layout_constraintEnd_toEndOf="parent"
@@ -105,6 +108,7 @@
         android:layout_marginEnd="12dp"
         android:layout_marginBottom="17dp"
         android:backgroundTint="#15A21A"
+        android:onClick="add_lista"
         android:text="adiconar lista"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent" />

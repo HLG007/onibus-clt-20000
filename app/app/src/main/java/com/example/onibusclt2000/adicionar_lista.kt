@@ -1,22 +1,60 @@
 package com.example.onibusclt2000
 
 import android.os.Bundle
+import android.view.View
+import android.widget.ArrayAdapter
+import android.widget.Button
+import android.widget.EditText
+import android.widget.ListView
+import android.widget.Spinner
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.recyclerview.widget.RecyclerView
 import org.json.JSONArray
 import org.json.JSONObject
+import org.w3c.dom.Text
 
 class adicionar_lista : AppCompatActivity() {
 
-    private val listaBus = mutableListOf<String>()
-    private val dicSentidos = mutableMapOf<String, Int>()
+    lateinit var nome_da_lista : EditText
+    lateinit var codigo_view : EditText
+    lateinit var sentido_view : Spinner
+    lateinit var lista_view : ListView
+    val dadosdalistview = mutableListOf<String>()
+    val onibuslista = mutableListOf<Map<String, Any>>()
+    val sentidos = listOf<String>("p --> s", "s --> s")
+
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContentView(R.layout.activity_adicionar_lista)
+
+
+
+        nome_da_lista = findViewById<EditText>(R.id.add_nomelista)
+        codigo_view = findViewById<EditText>(R.id.codigo_linha)
+        sentido_view = findViewById<Spinner>(R.id.sentido)
+        lista_view = findViewById<ListView>(R.id.lista_onibus)
+
+
+        //region adapter spinner
+        val adapter = ArrayAdapter(
+            this,
+            android.R.layout.simple_spinner_item,
+            sentidos
+        )
+
+        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
+
+        sentido_view.adapter = adapter
+
+        //endregion
+
+
+
 
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
             val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
@@ -25,63 +63,98 @@ class adicionar_lista : AppCompatActivity() {
         }
     }
 
-    // ADICIONAR BUS
-    fun addBus(codigo: String, sentido: String) {
-        if (codigo.isNotBlank() && codigo.length >= 3) {
-            val cod = codigo.trim()
-            listaBus.add(cod)
+    fun adicionar(view: View) : Int {
+        val codigo = codigo_view.text.toString()
+        val sentido = sentido_view.selectedItemPosition
+        val sentido_text = sentido_view.selectedItem.toString()
 
-            val valor = if (sentido == "p -> s") 1 else 2
-            dicSentidos[cod] = valor
+        if (codigo.length <= 4) {
+            return 404
         }
+
+        val map = mapOf<String, Any>("codigo" to codigo, "sentido" to sentido)
+        onibuslista.add(map)
+        add_listview(codigo, sentido_text)
+        return 200
     }
 
-    // REMOVER ÚLTIMO
-    fun removeBus() {
-        if (listaBus.isNotEmpty()) {
-            val ultimo = listaBus.removeLast()
-            dicSentidos.remove(ultimo)
+    fun remover(view: View){
+        val tamanho = onibuslista.size
+        if (tamanho <= 0){
+            return
         }
+        onibuslista.removeLastOrNull()
+        dadosdalistview.removeLastOrNull()
+        adapter_list()
     }
 
-    // CRIAR LISTA
-    fun addLista(nome: String) {
-        if (nome.isNotBlank() && listaBus.size > 1) {
 
-            val json = JSONObject()
-            json.put("nome", nome)
-            json.put("onibus", JSONArray(listaBus))
-
-            val sentidosJson = JSONObject()
-            for ((k, v) in dicSentidos) {
-                sentidosJson.put(k, v)
-            }
-
-            json.put("sentidos", sentidosJson)
-
-            salvar(json)
-        }
+    fun add_listview(onibus : String, sentido : String){
+        dadosdalistview.add(onibus + "  " + sentido)
+        adapter_list()
     }
 
-    // SALVAR JSON
-    private fun salvar(novoItem: JSONObject) {
-        val fileName = "dados.json"
+    fun adapter_list(){
+        val adapter = ArrayAdapter(
+            this,
+            android.R.layout.simple_list_item_1,
+            dadosdalistview
+        )
 
-        val jsonArray: JSONArray = try {
-            val file = openFileInput(fileName)
-            val texto = file.bufferedReader().readText()
-            JSONArray(texto)
+
+        lista_view.adapter = adapter
+    }
+
+
+    fun add_lista(view: View){
+
+        val nome = nome_da_lista.text.toString()
+
+        val jsonOnibus = JSONArray()
+
+        for (onibus in onibuslista){
+
+            val obj = JSONObject()
+
+            obj.put("codigo", onibus["codigo"])
+            obj.put("sentido", onibus["sentido"])
+
+            jsonOnibus.put(obj)
+        }
+
+        val listaObj = JSONObject()
+
+        listaObj.put("nome", nome)
+        listaObj.put("onibus", jsonOnibus)
+
+        salvarLista(listaObj)
+    }
+
+    fun salvarLista(novaLista: JSONObject){
+
+        val arquivo = "listas.json"
+
+        var jsonArray: JSONArray
+
+        try {
+
+            val texto = openFileInput(arquivo)
+                .bufferedReader()
+                .readText()
+
+            jsonArray = JSONArray(texto)
+
         } catch (e: Exception) {
-            JSONArray()
+
+            jsonArray = JSONArray()
         }
 
-        jsonArray.put(novoItem)
+        jsonArray.put(novaLista)
 
-        openFileOutput(fileName, MODE_PRIVATE).use {
+        openFileOutput(arquivo, MODE_PRIVATE).use {
             it.write(jsonArray.toString().toByteArray())
         }
-
-        listaBus.clear()
-        dicSentidos.clear()
     }
+
+
 }
