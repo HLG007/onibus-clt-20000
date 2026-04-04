@@ -1,5 +1,6 @@
 package com.example.onibusclt2000
 
+import android.content.Intent
 import android.os.Bundle
 import android.view.View
 import android.widget.ArrayAdapter
@@ -128,6 +129,8 @@ class adicionar_lista : AppCompatActivity() {
         listaObj.put("onibus", jsonOnibus)
 
         salvarLista(listaObj)
+        val intent = Intent(this, MainActivity::class.java)
+        startActivity(intent)
     }
 
     fun salvarLista(novaLista: JSONObject){

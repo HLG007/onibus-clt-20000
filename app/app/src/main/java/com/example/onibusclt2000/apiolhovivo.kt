@@ -82,17 +82,19 @@ class apiolhovivo {
         return if (distancias.isNotEmpty()) distancias.minOrNull() else null
     }
 
-    fun getDis(linha: String, sl: Int = 0): Map<String, Any?> {
+    fun getDis(linha: String, sl: Int = 0): Double? {
         this.linha = linha
         this.sl = sl
+
+        if (cookie == null) {
+            val ok = login()
+            if (!ok) return null
+        }
 
         val cl = getCl()
         val distancia = getPosition(cl)
 
-        return mapOf(
-            "linha" to linha,
-            "distancia" to distancia
-        )
+        return distancia
     }
 
     fun calcularDistancia(x: Double, y: Double): Double {
@@ -102,6 +104,6 @@ class apiolhovivo {
     // SIMULA SUA FUNÇÃO getposition.get_position()
     fun getPositionUsuario(): Pair<Double, Double> {
         // coloca aqui GPS depois
-        return Pair(-23.672851, -46.744219) // exemplo SP
+        return Pair(-23.663554, -46.708008) // exemplo SP
     }
 }
